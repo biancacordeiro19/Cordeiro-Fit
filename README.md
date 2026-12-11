@@ -1,6 +1,6 @@
 # Cordeiro Fit 🏋️
 
-App de academia com login pra cada pessoa: fichas de treino com exercícios e cargas, check-in diário com sequência de dias, calendário do mês e lembrete de suplementos. Dados salvos na nuvem (Supabase), site publicado no Netlify — mesmo esquema do Bolso Feliz e do Mãe de Planta.
+App de academia com login pra cada pessoa: fichas de treino com exercícios e cargas, check-in diário com sequência de dias, calendário do mês e lembrete de suplementos. Dados salvos na nuvem (Supabase), site publicado no Netlify.
 
 ## Para colocar no ar
 
