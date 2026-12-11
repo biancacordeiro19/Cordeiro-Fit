@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cordeiro Fit</title>
+  <link rel="icon" href="logo.webp">
+  <meta name="description" content="Seus treinos, cargas e constância na academia, salvos na nuvem." />
+  <meta name="theme-color" content="#0a0c0a" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="setup-warning" class="setup-warning hidden">
+    ⚠️ Falta configurar o Supabase: abra o arquivo <strong>config.js</strong> e cole a URL e a chave do seu projeto (passo a passo no README.md).
+  </div>
+
+  <!-- ============ LOGIN / CADASTRO ============ -->
+  <main id="auth-screen" class="auth-screen">
+    <div class="auth-glow" aria-hidden="true"></div>
+    <div class="auth-card">
+      <img class="logo-img" src="logo.webp" alt="Cordeirinho malhando, logo do Cordeiro Fit">
+      <h1>Cordeiro <span class="accent-word">Fit</span></h1>
+      <p class="auth-subtitle">Treino, carga e constância. Sem desculpa.</p>
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" type="button">Entrar</button>
+        <button id="tab-signup" class="auth-tab" type="button">Criar conta</button>
+      </div>
+      <form id="auth-form">
+        <label>E-mail
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="voce@email.com" />
+        </label>
+        <label>Senha
+          <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="Sua senha" />
+        </label>
+        <p id="auth-message" class="form-message hidden"></p>
+        <button id="auth-submit" class="btn btn-primary btn-block btn-big" type="submit">Entrar</button>
+      </form>
+      <p class="auth-foot">🔥 Sua sequência começa hoje.</p>
+    </div>
+  </main>
+
+  <!-- ============ APP ============ -->
+  <div id="app-screen" class="app-screen hidden">
+    <header class="app-header">
+      <div class="app-title"><img class="logo-mini" src="logo.webp" alt=""> Cordeiro <span class="accent-word">Fit</span></div>
+      <div class="header-actions">
+        <span id="user-email" class="user-email"></span>
+        <button id="btn-logout" class="btn btn-ghost" type="button">Sair</button>
+      </div>
+    </header>
+
+    <main class="container">
+
+      <!-- ===== INÍCIO / DASHBOARD ===== -->
+      <section id="tab-inicio" class="tab-page">
+        <div class="hero-card">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <p id="dash-greeting" class="hero-greeting">Olá! 👋</p>
+          <p id="dash-phrase" class="hero-phrase" title="Toque para outra frase"></p>
+          <div class="hero-streak">
+            <span class="flame" aria-hidden="true">🔥</span>
+            <div>
+              <strong id="dash-streak">0 dias</strong>
+              <span class="hero-streak-label">de sequência</span>
+            </div>
+            <span id="dash-streak-note" class="hero-streak-note"></span>
+          </div>
+          <button id="dash-checkin" class="btn btn-primary btn-block btn-hero" type="button">Marcar treino de hoje ✅</button>
+          <p id="dash-today-note" class="hero-note"></p>
+        </div>
+
+        <section class="card">
+          <div class="card-title-row">
+            <h3>📊 Sua semana</h3>
+            <span id="dash-week-total" class="chip"></span>
+          </div>
+          <div id="week-chart" class="week-chart" aria-label="Check-ins dos últimos 7 dias"></div>
+        </section>
+
+        <div class="stats-grid">
+          <div class="stat-card"><span class="stat-icon">🏋️</span><strong id="dash-workouts">0</strong><span>Fichas de treino</span></div>
+          <div class="stat-card"><span class="stat-icon">💪</span><strong id="dash-exercises">0</strong><span>Exercícios</span></div>
+          <div class="stat-card"><span class="stat-icon">📅</span><strong id="dash-month">0</strong><span>Treinos no mês</span></div>
+          <div class="stat-card"><span class="stat-icon">💊</span><strong id="dash-supplements">0/3</strong><span>Suplementos hoje</span></div>
+        </div>
+
+        <section class="card">
+          <h3>🏅 Conquistas</h3>
+          <div id="achievements" class="achievements"></div>
+        </section>
+
+        <div class="shortcuts">
+          <button class="shortcut" type="button" data-goto="treinos"><span>🏋️</span>Treinar agora</button>
+          <button class="shortcut" type="button" data-goto="hoje"><span>📅</span>Calendário</button>
+          <button class="shortcut" type="button" data-goto="suplementos"><span>💊</span>Suplementos</button>
+        </div>
+        <button id="btn-onboarding" class="btn btn-ghost btn-block onboarding-link" type="button">👋 Ver passo a passo</button>
+      </section>
+
+      <!-- ===== CHECK-IN ===== -->
+      <section id="tab-hoje" class="tab-page hidden">
+        <h2 class="page-title">Check-in</h2>
+        <div class="summary-grid">
+          <div class="summary-card highlight">
+            <span class="summary-label">🔥 Sequência atual</span>
+            <strong id="streak" class="big-number">0 dias</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Treinos no mês</span>
+            <strong id="month-total" class="big-number">0</strong>
+          </div>
+        </div>
+
+        <section class="card">
+          <h3>Treino de hoje</h3>
+          <p id="today-status" class="empty">Você ainda não marcou o treino de hoje.</p>
+          <label>Qual treino?
+            <select id="checkin-workout"><option value="">Treino livre</option></select>
+          </label>
+          <button id="btn-checkin" class="btn btn-primary btn-block btn-big" type="button">Marcar treino feito ✅</button>
+          <button id="btn-undo-checkin" class="btn btn-ghost btn-block hidden" type="button">Desmarcar</button>
+        </section>
+
+        <section class="card">
+          <div class="month-nav">
+            <button id="btn-prev-month" class="btn btn-ghost" type="button" aria-label="Mês anterior">‹</button>
+            <h3 id="month-label">—</h3>
+            <button id="btn-next-month" class="btn btn-ghost" type="button" aria-label="Próximo mês">›</button>
+          </div>
+          <div class="calendar-weekdays"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+          <div id="calendar" class="calendar"></div>
+        </section>
+      </section>
+
+      <!-- ===== TREINOS ===== -->
+      <section id="tab-treinos" class="tab-page hidden">
+        <h2 class="page-title">Treinos</h2>
+
+        <section class="card timer-card">
+          <div class="timer-head">
+            <h3>⏱️ Descanso</h3>
+            <strong id="timer-display" class="timer-display">0:00</strong>
+          </div>
+          <div class="timer-bar"><div id="timer-fill" class="timer-fill"></div></div>
+          <div class="timer-actions">
+            <button class="btn btn-secondary" type="button" data-rest="30">30s</button>
+            <button class="btn btn-secondary" type="button" data-rest="60">60s</button>
+            <button class="btn btn-secondary" type="button" data-rest="90">90s</button>
+            <button id="timer-cancel" class="btn btn-ghost hidden" type="button">Cancelar</button>
+          </div>
+          <p class="timer-hint">Marque os exercícios feitos na ficha e descanse entre as séries.</p>
+        </section>
+
+        <div class="card-header">
+          <h3>Minhas fichas</h3>
+          <div class="fichas-actions">
+            <button id="btn-load-template" class="btn btn-secondary" type="button">📥 Carregar ficha pronta</button>
+            <button id="btn-new-workout" class="btn btn-primary" type="button">+ Novo treino</button>
+          </div>
+        </div>
+        <p id="template-message" class="form-message hidden"></p>
+        <div id="workout-list"></div>
+        <p id="workout-empty" class="empty hidden">Nenhuma ficha ainda. Toque em "📥 Carregar ficha pronta" para começar com um modelo, ou em "+ Novo treino" para montar a sua.</p>
+      </section>
+
+      <!-- ===== SUPLEMENTOS ===== -->
+      <section id="tab-suplementos" class="tab-page hidden">
+        <h2 class="page-title">Suplementos</h2>
+        <section class="card supp-hero">
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+              <circle id="supp-ring" class="ring-fill" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="ring-center"><strong id="supp-count">0/3</strong><span>hoje</span></div>
+          </div>
+          <p id="supp-note" class="supp-note">Marque o que você já tomou hoje. Fica salvo por dia.</p>
+        </section>
+        <div id="supplement-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button class="nav-btn active" data-tab="inicio" type="button"><span class="nav-icon">🏠</span><span>Início</span></button>
+      <button class="nav-btn" data-tab="treinos" type="button"><span class="nav-icon">🏋️</span><span>Treinos</span></button>
+      <button class="nav-btn" data-tab="hoje" type="button"><span class="nav-icon">✅</span><span>Check-in</span></button>
+      <button class="nav-btn" data-tab="suplementos" type="button"><span class="nav-icon">💊</span><span>Suplementos</span></button>
+    </nav>
+  </div>
+
+  <!-- ============ MODAL TREINO ============ -->
+  <div id="workout-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="workout-modal-title">Novo treino</h3>
+      <form id="workout-form">
+        <input id="wo-id" type="hidden" />
+        <label>Nome do treino
+          <input id="wo-name" type="text" required placeholder="Ex.: Peito e tríceps" />
+        </label>
+        <p id="wo-message" class="form-message hidden"></p>
+        <div class="modal-actions">
+          <button id="wo-delete" class="btn btn-danger hidden" type="button">Excluir</button>
+          <span class="spacer"></span>
+          <button class="btn btn-ghost" type="button" data-close-modal>Cancelar</button>
+          <button class="btn btn-primary" type="submit">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL EXERCÍCIO ============ -->
+  <div id="exercise-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="exercise-modal-title">Novo exercício</h3>
+      <form id="exercise-form">
+        <input id="ex-id" type="hidden" />
+        <input id="ex-workout-id" type="hidden" />
+        <label>Exercício
+          <input id="ex-name" type="text" required placeholder="Ex.: Supino reto" />
+        </label>
+        <div class="form-row">
+          <label>Séries
+            <input id="ex-sets" type="number" min="1" max="20" inputmode="numeric" placeholder="4" />
+          </label>
+          <label>Repetições
+            <input id="ex-reps" type="text" placeholder="10-12" />
+          </label>
+          <label>Carga (kg)
+            <input id="ex-weight" type="number" min="0" step="0.5" inputmode="decimal" placeholder="40" />
+          </label>
+        </div>
+        <p id="ex-message" class="form-message hidden"></p>
+        <div class="modal-actions">
+          <button id="ex-delete" class="btn btn-danger hidden" type="button">Excluir</button>
+          <span class="spacer"></span>
+          <button class="btn btn-ghost" type="button" data-close-modal>Cancelar</button>
+          <button class="btn btn-primary" type="submit">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL PASSO A PASSO (BOAS-VINDAS) ============ -->
+  <div id="onboarding-modal" class="modal modal-center hidden" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <div class="modal-card onboarding-card">
+      <div id="onboarding-icon" class="onboarding-icon" aria-hidden="true">🐑</div>
+      <h3 id="onboarding-title">Bem-vindo ao Cordeiro Fit 🐑💪</h3>
+      <p id="onboarding-text" class="onboarding-text"></p>
+      <div id="onboarding-dots" class="onboarding-dots" aria-hidden="true"></div>
+      <div class="modal-actions">
+        <button id="onboarding-skip" class="btn btn-ghost" type="button">Pular</button>
+        <span class="spacer"></span>
+        <button id="onboarding-next" class="btn btn-primary btn-big onboarding-next" type="button">Próximo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL FICHA PRONTA ============ -->
+  <div id="template-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="template-modal-title">
+    <div class="modal-card">
+      <h3 id="template-modal-title">📥 Carregar ficha pronta</h3>
+      <p class="template-intro">Escolha um modelo e as fichas entram na sua conta, prontinhas para treinar. Você pode editar exercícios e cargas depois. Nada do que você já tem é apagado.</p>
+      <div class="template-options">
+        <button class="template-option" type="button" data-template="iniciante">
+          <span class="template-icon">🌱</span>
+          <span class="template-main">
+            <strong>Iniciante</strong>
+            <small>3x por semana · Treino A, B e C com o básico bem feito</small>
+          </span>
+          <span class="template-count">3 fichas</span>
+        </button>
+        <button class="template-option" type="button" data-template="hipertrofia">
+          <span class="template-icon">🦁</span>
+          <span class="template-main">
+            <strong>Hipertrofia</strong>
+            <small>5x por semana · Peito, Costas, Pernas, Ombros e Braços</small>
+          </span>
+          <span class="template-count">5 fichas</span>
+        </button>
+        <button class="template-option" type="button" data-template="emagrecimento">
+          <span class="template-icon">🔥</span>
+          <span class="template-main">
+            <strong>Emagrecimento</strong>
+            <small>Full body 3x por semana · corpo todo, ritmo alto</small>
+          </span>
+          <span class="template-count">3 fichas</span>
+        </button>
+      </div>
+      <p id="template-modal-message" class="form-message hidden"></p>
+      <div class="modal-actions">
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" type="button" data-close-modal>Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
